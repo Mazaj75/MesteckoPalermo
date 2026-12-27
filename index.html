@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Městečko usíná</title>
+<meta name="description" content="Večerní hra na mafii pro partu kolem jednoho telefonu.">
+<meta name="theme-color" content="#122357">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Městečko">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style id="app-css">
+:root{
+  --cobalt:#2147b0; --lemon:#f7cb2d; --leaf:#3f9361; --tomato:#e5673a; --ink:#0f1c49;
+  --bg:#122357; --panel:#1c3273; --line:#4663b5; --text:#f2f6fd; --soft:#b9c8ee; --accent:var(--lemon);
+  --wall:#2c4796; --wall2:#365ab4; --stroke:#8fa9ea; --sky:#0d1a45;
+}
+body.day{
+  --bg:#edf3fb; --panel:#fff; --line:#a9bde6; --text:#12215a; --soft:#46588f; --accent:var(--cobalt);
+  --wall:#fff; --wall2:#dfe9fa; --stroke:#2147b0; --sky:#cfe0f8;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 18px/1.45 "Alegreya Sans",system-ui,sans-serif;transition:background .8s,color .4s;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:34px} h2{font-size:23px}
+h1:focus{outline:none}
+p{margin:0}
+.town{display:block;width:100%;background:var(--sky);padding-top:env(safe-area-inset-top);transition:background .8s}
+.tiles{height:26px;flex:none;background:#f6f9fe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='26' viewBox='0 0 52 26'%3E%3Cg fill='none' stroke='%232147b0' stroke-width='1.6'%3E%3Cpath d='M0 .8h52M0 25.2h52M26 0v26M0 0v26M52 0v26'/%3E%3C/g%3E%3Cpath d='M13 4c3 3 3 6 0 9-3-3-3-6 0-9zM13 22c3-3 3-6 0-9-3 3-3 6 0 9zM4 13c3-3 6-3 9 0-3 3-6 3-9 0zM22 13c-3-3-6-3-9 0 3 3 6 3 9 0z' fill='%232147b0'/%3E%3Ccircle cx='13' cy='13' r='2.4' fill='%23f7cb2d'/%3E%3Cpath d='M26 0l13 13L26 26zM52 0L39 13l13 13z' fill='%23f7cb2d'/%3E%3Ccircle cx='39' cy='13' r='4' fill='%233f9361'/%3E%3C/svg%3E")}
+main{flex:1;display:flex;flex-direction:column;gap:18px;padding:22px 20px 24px}
+.center{text-align:center;justify-content:center;align-items:center}
+.lead{font-size:20px;color:var(--soft);max-width:34ch}
+.soft{color:var(--soft)} .small{font-size:16px}
+.bar{position:sticky;bottom:0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;transition:background .8s}
+button{font:700 19px/1.2 "Alegreya Sans",system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+.btn{min-height:54px;padding:12px 18px;border-radius:8px;border:2px solid var(--line);width:100%}
+.btn.main{background:var(--lemon);border-color:var(--lemon);color:var(--ink)}
+body.day .btn.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn:active{transform:translateY(1px)} .btn:disabled{opacity:.4;cursor:default}
+.link{min-height:44px;padding:8px 10px;text-decoration:underline;text-underline-offset:4px;font-weight:400;color:var(--soft)}
+.row{display:flex;gap:10px;align-items:center}
+.row>.btn{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+input[type=text]{flex:1;min-width:0;min-height:54px;padding:10px 14px;font:400 19px "Alegreya Sans",system-ui,sans-serif;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:8px}
+input::placeholder{color:var(--soft)}
+.names{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.names li{display:flex;align-items:center;background:var(--panel);border-radius:8px;padding-left:14px;max-width:100%;overflow-wrap:anywhere}
+.names button{width:44px;height:44px;font-size:22px;color:var(--soft)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.opt .d{display:block;font-size:16px;color:var(--soft);line-height:1.3}
+.opt .ic{width:44px;height:44px;flex:none}
+.opt .t{flex:1;min-width:0} .opt b{display:block}
+.step{display:flex;align-items:center;gap:4px;flex:none}
+.step button{width:44px;height:44px;border:2px solid var(--line);border-radius:8px;font-size:22px}
+.step output{min-width:34px;text-align:center;font-weight:700;font-size:21px;font-variant-numeric:tabular-nums}
+.step button:disabled{opacity:.35}
+.sw{flex:none;appearance:none;-webkit-appearance:none;width:58px;height:34px;border-radius:17px;background:var(--panel);border:2px solid var(--line);position:relative;margin:0;cursor:pointer}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--soft);transition:transform .15s}
+.sw:disabled{opacity:.4}
+.sw:checked{background:var(--leaf);border-color:var(--leaf)} .sw:checked::after{transform:translateX(24px);background:#fff}
+select{flex:none;max-width:52%;min-height:44px;padding:6px 10px;font:700 17px "Alegreya Sans",system-ui,sans-serif;color:var(--text);background:var(--panel);border:2px solid var(--line);border-radius:8px}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pick{min-height:60px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--panel);text-align:left;overflow-wrap:anywhere}
+.pick[aria-pressed=true]{background:var(--lemon);border-color:var(--lemon);color:var(--ink)}
+.pick.wide{grid-column:1/-1}
+.pick:disabled{opacity:.45} .pick small{display:block;font-weight:400;font-size:15px}
+.say{border-left:5px solid var(--lemon);padding:4px 0 4px 14px;font-size:22px;line-height:1.35}
+.card{width:min(70vw,264px);height:auto;display:block}
+.err{color:#ffc3ac;font-weight:700} body.day .err{color:#a93a12}
+.clock{font:400 82px/1 "Yeseva One",Georgia,serif;font-variant-numeric:tabular-nums}
+.dead{font:400 40px/1.15 "Yeseva One",Georgia,serif;overflow-wrap:anywhere}
+.roll{list-style:none;margin:0;padding:0;width:100%;text-align:left}
+.roll li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.roll .ic{width:42px;height:42px;flex:none} .roll span{flex:1;overflow-wrap:anywhere} .roll .out{color:var(--soft);font-size:16px;flex:none}
+.log{margin:0;padding-left:20px;text-align:left} .log li{margin:4px 0}
+details{width:100%;text-align:left} summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.rules{display:grid;gap:12px} .rules h2{margin-top:10px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:488px;margin:auto;padding:12px 16px;border-radius:8px;background:var(--ink);color:#fff;border:2px solid var(--lemon);text-align:center;visibility:hidden;opacity:0;transition:opacity .2s}
+#toast.on{visibility:visible;opacity:1}
+body.dark{--bg:#070d24;--sky:#070d24;--panel:#101b42}
+.lamp{animation:lamp 3.4s ease-in-out infinite}
+@keyframes lamp{50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:620px){.town{max-height:120px}.clock{font-size:60px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<noscript>Hra potřebuje zapnutý JavaScript.</noscript>
+
+<script id="app-js">
+'use strict';
+/* ===== NÁZEV A ROLE: tady se nejsnáz upravují texty ===== */
+const TITLE = 'Městečko usíná';
+const ROLES = {
+  mafian:   {name:'Mafián', team:'mafie', desc:'V noci s komplici vybíráš oběť. Ve dne se tvař, že jsi celou noc spal.'},
+  kmotr:    {name:'Kmotr', team:'mafie', desc:'Vedeš mafii. Když tě detektiv prověří, vyjdeš mu jako slušný člověk.'},
+  detektiv: {name:'Detektiv', team:'mesto', desc:'Každou noc prověříš jednoho hráče a zjistíš, jestli patří k mafii.'},
+  lekar:    {name:'Lékař', team:'mesto', desc:'Každou noc někoho ochráníš, klidně sebe. Stejného člověka ale ne dvakrát po sobě.'},
+  strelec:  {name:'Ostrostřelec', team:'mesto', desc:'Máš jedinou kulku na celou hru. Některou noc ji můžeš použít. Miř dobře.'},
+  starosta: {name:'Starosta', team:'mesto', desc:'Při denním hlasování má tvůj hlas váhu dvou.'},
+  sasek:    {name:'Šašek', team:'sam', desc:'Hraješ sám za sebe. Vyhraješ, když tě město ve dne vyloučí.'},
+  obcan:    {name:'Občan', team:'mesto', desc:'V noci spíš. Ve dne pozoruj, ptej se a pomoz odhalit mafii.'}
+};
+const TEAMS = {mafie:'Hraješ za mafii', mesto:'Hraješ za město', sam:'Hraješ sám za sebe'};
+const SPECIALS = ['kmotr','detektiv','lekar','strelec','starosta','sasek'];
+const NIGHT = {
+  mafia:   {roles:['mafian','kmotr'], wake:'Mafie otevírá oči a vybírá oběť.', ask:'Koho mafie odstraní?', sleep:'Mafie zavírá oči.'},
+  detektiv:{roles:['detektiv'], wake:'Detektiv otevírá oči a ukáže na podezřelého.', ask:'Koho detektiv prověří?', sleep:'Detektiv zavírá oči.'},
+  lekar:   {roles:['lekar'], wake:'Lékař otevírá oči a vybírá, koho dnes ochrání.', ask:'Koho lékař ochrání?', sleep:'Lékař zavírá oči.'},
+  strelec: {roles:['strelec'], wake:'Ostrostřelec otevírá oči. Chce dnes vystřelit?', ask:'Na koho ostrostřelec vystřelí?', sleep:'Ostrostřelec zavírá oči.'}
+};
+const MIN = 4, MAX = 20;
+
+/* ===== Uložená data ===== */
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem('mu-'+k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem('mu-'+k, JSON.stringify(v)); } catch {} }
+};
+const P = Object.assign({names:[], mafia:0, on:{detektiv:true, lekar:true}, mode:'auto', vote:'open', time:180, reveal:true, calm:false, noise:true}, store.get('prefs'));
+let S = store.get('game');
+if (!S || S.v !== 1) S = null;
+let screen = 'home';       // home | names | roles | rules | game
+let pick = null, shown = false, run = 0, installEvt = null, updateReady = false;
+
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const hracu = n => n+' '+(n===1?'hráč':n<5?'hráči':'hráčů');
+const isMafia = p => ROLES[p.role].team === 'mafie';
+const alive = () => S.players.map((p,i)=>i).filter(i=>S.players[i].alive);
+const nm = i => S.players[i].name;
+const save = () => { store.set('prefs', P); store.set('game', S); };
+const toast = t => { const e=document.getElementById('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>e.classList.remove('on'),2800); };
+
+/* ===== Hlas, zvuk, displej ===== */
+const canSpeak = 'speechSynthesis' in window;
+let voices = [];
+const loadVoices = () => { voices = speechSynthesis.getVoices(); };
+if (canSpeak) { loadVoices(); speechSynthesis.addEventListener?.('voiceschanged', loadVoices); }
+let keepUtter;
+function speak(text){
+  return new Promise(res => {
+    const limit = 1500 + text.length*110;
+    let done = false; const end = () => { if(!done){ done=true; res(); } };
+    setTimeout(end, limit);
+    if (!canSpeak) return;
+    try {
+      speechSynthesis.cancel();
+      const u = keepUtter = new SpeechSynthesisUtterance(text);
+      u.lang = 'cs-CZ'; u.rate = .92;
+      const v = voices.find(v => /^cs/i.test(v.lang)); if (v) u.voice = v;
+      u.onend = end;
+      speechSynthesis.speak(u);
+    } catch {}
+  });
+}
+const hush = () => { if (canSpeak) speechSynthesis.cancel(); };
+let ac, noise;
+function audio(){ try { ac ||= new (window.AudioContext||window.webkitAudioContext)(); if (ac.state!=='running') ac.resume(); } catch {} return ac; }
+function chime(){
+  const c = audio(); if (!c) return;
+  [523,659,784].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+i*.18;
+    o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+1.1);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t+1.2); });
+}
+function wind(on){
+  if (on && !noise) {
+    const c = audio(); if (!c) return;
+    const len = c.sampleRate*6, b = c.createBuffer(1,len,c.sampleRate), d = b.getChannelData(0); let l=0;
+    for (let i=0;i<len;i++){ l=(l+.02*(Math.random()*2-1))/1.02; d[i]=l*3*Math.min(1,i/8000,(len-i)/8000); }
+    const s=c.createBufferSource(), g=c.createGain(); s.buffer=b; s.loop=true; g.gain.value=.3; s.connect(g).connect(c.destination); s.start(); noise=s;
+  } else if (!on && noise) { try{noise.stop();}catch{} noise=null; }
+}
+let lock;
+async function awake(on){
+  try {
+    if (on && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release',()=>lock=null); }
+    else if (!on && lock) { lock.release(); lock=null; }
+  } catch {}
+}
+
+/* ===== Kresby ===== */
+const ICON = {
+  mafian:'<path d="M14 38c2-14 5-22 9-22 3 0 5 3 9 3s6-3 9-3c4 0 7 8 9 22z" fill="#2147b0"/><path d="M15 33c10 4 24 4 34 0l1 6H14z" fill="#e5673a"/><path d="M4 39c14 7 42 7 56 0-4 11-52 11-56 0z" fill="#0f1c49"/>',
+  kmotr:'<circle cx="32" cy="41" r="15" fill="none" stroke="#f7cb2d" stroke-width="7"/><circle cx="32" cy="41" r="19" fill="none" stroke="#0f1c49" stroke-width="2"/><path d="M20 22l5-10h14l5 10-12 11z" fill="#e5673a" stroke="#0f1c49" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 22h24M27 22l5 10 5-10-5-9z" fill="none" stroke="#0f1c49" stroke-width="2"/>',
+  detektiv:'<path d="M39 39l15 15" stroke="#e5673a" stroke-width="8" stroke-linecap="round"/><circle cx="27" cy="27" r="16" fill="#cfe0f8" stroke="#2147b0" stroke-width="5"/><path d="M17 27c5-8 15-8 20 0-5 8-15 8-20 0z" fill="#fff" stroke="#0f1c49" stroke-width="2"/><circle cx="27" cy="27" r="4" fill="#0f1c49"/>',
+  lekar:'<path d="M23 20v-6h18v6" fill="none" stroke="#0f1c49" stroke-width="4"/><rect x="8" y="20" width="48" height="34" rx="6" fill="#3f9361" stroke="#0f1c49" stroke-width="2.5"/><path d="M28 27h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#fff"/>',
+  strelec:'<circle cx="32" cy="32" r="24" fill="#fff" stroke="#2147b0" stroke-width="5"/><circle cx="32" cy="32" r="13" fill="none" stroke="#2147b0" stroke-width="5"/><circle cx="32" cy="32" r="4.5" fill="#e5673a"/><path d="M32 2v12M32 50v12M2 32h12M50 32h12" stroke="#0f1c49" stroke-width="3"/>',
+  starosta:'<circle cx="20" cy="22" r="12" fill="none" stroke="#f7cb2d" stroke-width="7"/><path d="M29 30l24 24M43 44l6-6M49 50l6-6" stroke="#f7cb2d" stroke-width="7"/><circle cx="20" cy="22" r="16" fill="none" stroke="#0f1c49" stroke-width="2"/><path d="M8 50c8-6 14-6 20 0" stroke="#3f9361" stroke-width="4" fill="none"/>',
+  sasek:'<path d="M12 48C8 30 6 24 6 18c10 0 16 6 18 14C24 20 28 12 32 8c4 4 8 12 8 24 2-8 8-14 18-14 0 6-2 12-6 30z" fill="#e5673a"/><path d="M24 32c0-12 4-20 8-24 4 4 8 12 8 24l-3 16H27z" fill="#f7cb2d"/><path d="M11 45h42v8H11z" fill="#2147b0"/><circle cx="6" cy="18" r="4" fill="#3f9361"/><circle cx="32" cy="8" r="4" fill="#3f9361"/><circle cx="58" cy="18" r="4" fill="#3f9361"/>',
+  obcan:'<path d="M9 36c3-14 14-20 26-19 9 0 15 5 17 11l5 3-3 5c-2 11-11 18-23 18-11 0-19-6-22-18z" fill="#f7cb2d" stroke="#0f1c49" stroke-width="2.5" stroke-linejoin="round"/><path d="M27 17c-1-8 5-13 17-12-1 9-8 13-17 12z" fill="#3f9361" stroke="#0f1c49" stroke-width="2"/><path d="M18 33c2-5 6-8 11-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+};
+const badge = r => `<svg class="ic" viewBox="0 0 80 80" aria-hidden="true"><rect x="1.5" y="1.5" width="77" height="77" rx="8" fill="#f6f9fe" stroke="#2147b0" stroke-width="3"/><g transform="translate(8 8)">${ICON[r]}</g></svg>`;
+function tile(r){
+  const q = '<path d="M8 8h50a50 50 0 0 1-50 50z" fill="#2147b0"/><path d="M8 8h36a36 36 0 0 1-36 36z" fill="#f7cb2d"/><path d="M8 8c16 2 24 8 28 20C22 26 11 22 8 8z" fill="#3f9361"/><path d="M66 14c10 0 16 6 34 6M14 66c0 10 6 16 6 34" stroke="#2147b0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="106" cy="20" r="5" fill="#e5673a"/><circle cx="20" cy="106" r="5" fill="#e5673a"/>';
+  const mid = r ? `<g transform="translate(56 56) scale(2)">${ICON[r]}</g>` :
+    [0,45,90,135,180,225,270,315].map((a,i)=>`<path transform="rotate(${a} 120 120)" d="M120 120c-16-18-14-38 0-54 14 16 16 36 0 54z" fill="${i%2?'#f7cb2d':'#2147b0'}"/>`).join('')+'<circle cx="120" cy="120" r="13" fill="#e5673a"/>';
+  return `<svg class="card" viewBox="0 0 240 240" role="img" aria-label="${r?ROLES[r].name:'Zakrytá karta'}"><rect x="3" y="3" width="234" height="234" rx="10" fill="#f6f9fe" stroke="#2147b0" stroke-width="5"/>${[0,90,180,270].map(a=>`<g transform="rotate(${a} 120 120)">${q}</g>`).join('')}${mid}</svg>`;
+}
+/* Městečko: každý hráč má svůj dům. Dokud žije, svítí se u něj. */
+function town(lights){
+  const n = lights.length, W = 400, w = Math.min(64, 384/n), x0 = (W-w*n)/2, day = document.body.classList.contains('day');
+  let s = day ? '<circle cx="322" cy="38" r="19" fill="#f7cb2d"/><g stroke="#f7cb2d" stroke-width="4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a} 322 38)" d="M322 11v-6"/>`).join('')+'</g>'
+    : '<path d="M330 18a21 21 0 1 0 12 36 25 25 0 0 1-12-36z" fill="#f7cb2d"/>'+[[40,26],[92,48],[150,20],[214,40],[268,18],[378,30]].map(([x,y])=>`<path d="M${x} ${y-4}l1.3 2.7 2.7 1.3-2.7 1.3L${x} ${y+4}l-1.3-2.7-2.7-1.3 2.7-1.3z" fill="#b9c8ee"/>`).join('');
+  s += '<path d="M0 118c60-34 110-30 170-14s140-26 230-4v60H0z" fill="var(--wall2)" opacity=".45"/>';
+  lights.forEach((on,i)=>{
+    const h = [62,46,74,52,84,58,42,68][i%8], x = x0+i*w, y = 150-h, k = i%4, m = x+w/2, st='stroke="var(--stroke)" stroke-width="2" stroke-linejoin="round"';
+    const f = `fill="${i%2?'var(--wall2)':'var(--wall)'}"`;
+    if (k===0) s += `<path d="M${x-1} ${y}L${m} ${y-14}L${x+w+1} ${y}z" fill="#e5673a" ${st}/>`;
+    if (k===1) s += `<path d="M${x} ${y}v-6h${w/5}v6h${w/5}v-6h${w/5}v6h${w/5}v-6h${w/5}v6z" ${f} ${st}/>`;
+    if (k===2) s += `<path d="M${x+2} ${y}a${w/2-2} ${Math.min(22,w/2)} 0 0 1 ${w-4} 0z" fill="#3f9361" ${st}/><path d="M${m} ${y-Math.min(22,w/2)}v-9" ${st}/>`;
+    if (k===3) s += `<path d="M${x-1} ${y}V${y-15}L${x+w+1} ${y}z" fill="#e5673a" ${st}/>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${f} ${st}/>`;
+    const a = Math.min(18,w*.46), wx = m-a/2, wy = y+10, b = a*1.35;
+    s += `<path ${on&&!day?`class="lamp" style="animation-delay:-${(i*.7).toFixed(1)}s"`:''} d="M${wx} ${wy+b}V${wy+a/2}a${a/2} ${a/2} 0 0 1 ${a} 0V${wy+b}z" fill="${on?'#f7cb2d':'#0f1c49'}" ${st}/>`;
+    if (!on) s += `<path d="M${wx-2} ${wy+a*.35}l${a+4} ${b*.6}M${wx+a+2} ${wy+a*.35}l${-a-4} ${b*.6}" stroke="#e5673a" stroke-width="3"/>`;
+  });
+  const c = lights.filter(Boolean).length;
+  return `<svg class="town" viewBox="0 0 400 150" role="img" aria-label="Městečko, svítí se v ${c} z ${n} domů">${s}</svg><div class="tiles"></div>`;
+}
+const lights = () => S.players.map(p=>p.alive);
+
+/* ===== Vykreslení ===== */
+function draw({day=false, dark=false, lamps, body, bar='', center=false}){
+  document.body.className = day ? 'day' : dark ? 'dark' : '';
+  document.querySelector('meta[name=theme-color]').content = day ? '#cfe0f8' : dark ? '#070d24' : '#122357';
+  $app.innerHTML = (lamps ? town(lamps) : '') + `<main class="${center?'center':''}" ${lamps?'':'style="padding-top:calc(22px + env(safe-area-inset-top))"'}>${body}</main>` + (bar ? `<div class="bar">${bar}</div>` : '');
+}
+const btn = (a,t,main,extra='') => `<button class="btn ${main?'main':''}" data-a="${a}" ${extra}>${t}</button>`;
+const picks = (list, off={}, extra='') => `<div class="picks">${list.map(i=>`<button class="pick" data-a="pick" data-i="${i}" aria-pressed="${pick===i}" ${off[i]?'disabled':''}>${esc(nm(i))}${off[i]?`<small>${off[i]}</small>`:''}</button>`).join('')}${extra}</div>`;
+const quit = '<button class="link" data-a="home">Přerušit hru</button>';
+
+function render(keep){
+  const my = ++run, y = scrollY; clearInterval(render.t);
+  ({home:vHome, names:vNames, roles:vRoles, rules:vRules, game:vGame})[screen](my);
+  if (screen!=='game' || !S || S.phase!=='night') wind(false);
+  awake(screen==='game');
+  save();
+  if (keep) scrollTo(0,y); else { scrollTo(0,0); const h=$app.querySelector('h1'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } }
+}
+function vHome(){
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  draw({lamps:[1,1,1,0,1,1,1,1,1], center:true, body:
+    `<h1 style="font-size:44px">${TITLE}</h1><p class="lead">Hra na mafii pro ${MIN} až ${MAX} lidí kolem jednoho telefonu.</p>`+
+    (S && S.phase!=='end' ? btn('resume','Pokračovat v rozehrané hře',true) : '')+
+    btn('names','Nová hra', !(S && S.phase!=='end'))+btn('rules','Pravidla a role')+
+    (standalone ? '' : btn('install','Nainstalovat do telefonu'))+
+    `<p class="small soft">Verze ${VERSION}</p>`});
+}
+function vRules(){
+  draw({body:`<div class="top"><h1>Pravidla</h1><button class="link" data-a="home">Zpět</button></div><div class="rules">
+    <p>Část hráčů tajně patří k mafii, ostatní jsou obyčejní lidé z městečka. Střídá se noc a den.</p>
+    <h2>Noc</h2><p>Všichni zavřou oči. Role se postupně budí a na telefonu volí, co udělají. Mafie vybírá oběť.</p>
+    <h2>Den</h2><p>Ráno se ukáže, kdo noc nepřežil. Ostatní se radí a hlasují, koho z města vyloučí. Kdo vypadl, už nemluví a nehlasuje.</p>
+    <h2>Kdo vyhrává</h2><p>Město, když zmizí poslední člen mafie. Mafie, jakmile je jí aspoň tolik jako všech ostatních. Šašek, když ho město vyloučí.</p>
+    <h2>Role</h2><ul class="roll">${Object.entries(ROLES).map(([k,r])=>`<li>${badge(k)}<span><b>${r.name}</b><br><span class="small soft">${r.desc}</span></span></li>`).join('')}</ul></div>`});
+}
+function vNames(){
+  draw({body:`<div class="top"><h1>Kdo hraje?</h1><button class="link" data-a="home">Zpět</button></div>
+    <form class="row" id="add"><input type="text" id="name" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Jméno hráče" aria-label="Jméno hráče"><button class="btn main" style="width:auto;flex:none">Přidat</button></form>
+    <ul class="names">${P.names.map((n,i)=>`<li>${esc(n)}<button data-a="del" data-i="${i}" aria-label="Odebrat: ${esc(n)}">×</button></li>`).join('')}</ul>
+    <p class="soft">${P.names.length<MIN ? `Zatím ${hracu(P.names.length)}. Potřebujete aspoň ${MIN}.` : `Celkem ${hracu(P.names.length)}. Vypravěče mezi hráče nepište.`}</p>`,
+    bar:btn('roles','Vybrat role',true,P.names.length<MIN?'disabled':'')});
+}
+const suggest = n => n<7?1:n<11?2:n<15?3:4;
+function counts(){
+  const n = P.names.length, max = Math.floor((n-1)/2);
+  const m = Math.min(max, Math.max(1, P.mafia || suggest(n)));
+  const sp = SPECIALS.filter(r=>r!=='kmotr' && P.on[r]);
+  return {n, max, m, sp, left:n-m-sp.length};
+}
+function vRoles(){
+  const c = counts(), bad = c.left<0, cs = voices.some(v=>/^cs/i.test(v.lang));
+  if (!canSpeak) P.mode = 'host';
+  const sel = (k,l) => `<select data-p="${k}" id="o-${k}">${l.map(([v,t])=>`<option value="${v}" ${String(P[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+  const chk = (k,t,d) => `<label class="opt"><span class="t"><b>${t}</b><span class="d">${d}</span></span><input type="checkbox" class="sw" data-p="${k}" ${P[k]?'checked':''}></label>`;
+  draw({body:`<div class="top"><h1>Role</h1><button class="link" data-a="names">Zpět</button></div>
+    <div><div class="opt">${badge('mafian')}<span class="t"><b>Členů mafie</b><span class="d">Pro ${hracu(c.n)} doporučeno: ${suggest(c.n)}</span></span><span class="step"><button data-a="less" aria-label="Méně mafie" ${c.m<=1?'disabled':''}>−</button><output>${c.m}</output><button data-a="more" aria-label="Více mafie" ${c.m>=c.max?'disabled':''}>+</button></span></div>
+    ${SPECIALS.map(r=>`<label class="opt">${badge(r)}<span class="t"><b>${ROLES[r].name}</b><span class="d">${r==='kmotr'?(c.m<2?'Jen když jsou v mafii aspoň dva. ':'Nahradí jednoho mafiána. '):''}${ROLES[r].desc}</span></span><input type="checkbox" class="sw" data-r="${r}" ${P.on[r]&&!(r==='kmotr'&&c.m<2)?'checked':''} ${r==='kmotr'&&c.m<2?'disabled':''}></label>`).join('')}</div>
+    <p class="${bad?'err':'soft'}">${bad?`Rolí je víc než hráčů. Vypněte aspoň ${-c.left}.`:`Zbylí občané: ${c.left}`}</p>
+    <h2>Jak budete hrát</h2><div>
+    <div class="opt"><label class="t" for="o-mode"><b>Vypravěč</b><span class="d">${P.mode==='auto'?'Telefon leží uprostřed a noc namluví.':'Jeden z vás nehraje, drží telefon a předčítá.'}</span></label>${sel('mode',canSpeak?[['auto','Telefon'],['host','Člověk']]:[['host','Člověk']])}</div>
+    ${P.mode==='auto'?`<div class="opt"><span class="t"><b>Zkouška hlasu</b><span class="d">${cs?'Přidejte hlasitost, ať je slyšet i se zavřenýma očima.':'Český hlas jsem v telefonu nenašel. Pokud zkouška nezní česky, zvolte vypravěče člověka.'}</span></span><button class="link" data-a="test">Přehrát</button></div>${chk('noise','Šum noci','Tichý vítr zakryje klepání na displej.')}`:''}
+    <div class="opt"><label class="t" for="o-vote"><b>Hlasování</b><span class="d">${P.vote==='open'?'Hlasujete rukama, telefon jen zapíše výsledek.':'Telefon koluje a každý hlasuje potají.'}</span></label>${sel('vote',[['open','Veřejné'],['secret','Tajné']])}</div>
+    <div class="opt"><label class="t" for="o-time"><b>Čas na debatu</b></label>${sel('time',[[60,'1 minuta'],[120,'2 minuty'],[180,'3 minuty'],[300,'5 minut'],[0,'Bez limitu']])}</div>
+    ${chk('reveal','Odhalit roli po vypadnutí','Všichni hned uvidí, kdo to byl.')}
+    ${chk('calm','Klidná první noc','První noc nikdo nezemře.')}</div>`,
+    bar:btn('start','Rozdat role',true,bad?'disabled':'')});
+}
+function vGame(my){
+  if (!S) { screen='home'; return vHome(); }
+  ({reveal:gReveal, ready:gReady, night:gNight, morning:gMorning, day:gDay, vote:gVote, verdict:gVerdict, end:gEnd})[S.phase](my);
+}
+function gReveal(){
+  const p = S.players[S.at], r = ROLES[p.role];
+  if (!shown) return draw({center:true, body:`<p class="soft">${S.at+1} z ${S.players.length}</p><h1>Telefon si bere ${esc(p.name)}</h1>${tile()}<p class="lead">Ostatní se teď nedívají.</p>`, bar:btn('show','Ukázat moji roli',true)+quit});
+  const mates = isMafia(p) ? S.players.filter(x=>x!==p&&isMafia(x)).map(x=>x.name) : [];
+  draw({center:true, body:`${tile(p.role)}<h1>${r.name}</h1><p>${TEAMS[r.team]}.</p><p class="lead">${r.desc}</p>${mates.length?`<p><b>S tebou v mafii: ${esc(mates.join(', '))}</b></p>`:''}`, bar:btn('next','Schovat a předat dál',true)});
+}
+function gReady(){
+  const host = S.mode==='host';
+  draw({center:true, lamps:lights(), body:`<h1>Role jsou rozdané</h1><p class="lead">${host?'Předejte telefon vypravěči. Od teď na displej vidí jen on.':'Položte telefon doprostřed a zesilte zvuk. Kdo se probudí, vybere na displeji a zase usne.'}</p>`, bar:btn('nightfall','Začít noc',true)+quit});
+}
+
+/* ----- Noc ----- */
+function nightSteps(){
+  if (S.night===1 && S.calm) return S.has.includes('detektiv') ? ['detektiv'] : [];
+  return Object.keys(NIGHT).filter(k => {
+    if (!NIGHT[k].roles.some(r=>S.has.includes(r))) return false;
+    return actors(k).length || !S.reveal;   // po odhalené smrti se role už nevolá
+  });
+}
+const actors = k => alive().filter(i=>NIGHT[k].roles.includes(S.players[i].role));
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+function beginNight(){ S.phase='night'; S.night++; S.step=-1; S.sub='sleep'; S.act={}; pick=null; }
+function nextStep(){ S.step++; S.sub='wake'; pick=null; if (S.step>=S.steps.length) dawn(); }
+function gNight(my){
+  const k = S.steps[S.step], host = S.mode==='host', N = NIGHT[k];
+  if (!host && S.noise) wind(true);
+  const live = k ? actors(k) : [];
+  const fake = k && (!live.length || (k==='strelec' && S.shot));
+  const auto = async (text, ms, go) => { await wait(60); if (my!==run) return; await speak(text); if (my!==run) return; await wait(ms); if (my!==run) return; go(); render(); };
+  const say = t => `<p class="say">${t}</p>`;
+
+  if (S.sub==='sleep') {
+    const t = 'Městečko usíná. Všichni zavřou oči.';
+    if (host) return draw({lamps:lights(), body:`<h1>${S.night}. noc</h1><p class="soft">Přečti nahlas:</p>${say(t)}`, bar:btn('step','Všichni spí',true)+quit});
+    draw({lamps:lights(), dark:true, center:true, body:`<h1>${S.night}. noc</h1><p class="lead">Všichni zavřou oči.</p>`, bar:quit});
+    speak(t).then(async()=>{ if(my!==run) return; await wait(4000); if(my!==run) return; nextStep(); render(); });
+    return;
+  }
+  if (S.sub==='close') {
+    if (host) return draw({body:`<p class="soft">Přečti nahlas:</p>${say(N.sleep)}`, bar:btn('step','Dál',true)});
+    draw({dark:true, center:true, body:`<h1>Pšt</h1><p class="lead">${N.sleep}</p>`});
+    return auto(N.sleep, 3500, nextStep);
+  }
+  if (S.sub==='result') {
+    const t = S.act.detektiv, bad = S.players[t].role==='mafian';
+    return draw({center:true, body:`${tile(bad?'mafian':'obcan')}<h1>${esc(nm(t))}</h1><p class="lead">${bad?'Patří k mafii.':'K mafii podle všeho nepatří.'}</p>${host?'<p class="soft">Ukaž detektivovi beze slov: palec dolů znamená mafii, nahoru slušného člověka.</p>':''}`, bar:btn('closeRole','Rozumím',true)});
+  }
+  // probuzení a volba
+  const who = host ? `<p class="soft">${live.length?`Budí se: <b>${esc(live.map(nm).join(', '))}</b>`:''}</p>` : '';
+  if (fake) {
+    if (host) return draw({body:`<p class="soft">Přečti nahlas:</p>${say(N.wake)}<p>${live.length?'Kulka už je vystřelená.':'Tahle role už je mimo hru.'} Chvíli jen předstírej, ať to ostatní nepoznají.</p>`, bar:btn('closeRole','Dál',true)});
+    draw({dark:true, center:true, body:`<h1>${ROLES[N.roles[0]].name}</h1><p class="lead">${live.length?'Kulka už je pryč. Za chvíli zase zavři oči.':N.wake}</p>`});
+    return auto(N.wake, 5000+rnd(5000), ()=>{ S.sub='close'; });
+  }
+  const list = alive().filter(i => k==='mafia' ? !isMafia(S.players[i]) : k==='lekar' ? true : !live.includes(i));
+  const off = k==='lekar' && S.lastSave!=null ? {[S.lastSave]:'Chráněn minulou noc'} : {};
+  const none = k==='strelec' ? `<button class="pick wide" data-a="pick" data-i="-1" aria-pressed="${pick===-1}">Dnes nestřílet</button>` : '';
+  draw({body:`${host?`<p class="soft">Přečti nahlas:</p>${say(N.wake)}${who}`:''}<h1>${N.ask}</h1>${picks(list,off,none)}`, bar:btn('confirm','Potvrdit',true,pick===null?'disabled':'')});
+  if (!host && S.said!==S.night+k) { S.said=S.night+k; auto2(my,N.wake); }
+}
+async function auto2(my,t){ await wait(60); if (my===run || (S && S.phase==='night')) speak(t); }
+function confirmNight(){
+  const k = S.steps[S.step]; if (pick===null) return;
+  const lab = {mafia:'Mafie si vybrala', detektiv:'Detektiv prověřil', lekar:'Lékař chránil', strelec:'Ostrostřelec mířil na'}[k];
+  if (pick>=0) { S.act[k]=pick; S.log.push(`${S.night}. noc: ${lab}: ${nm(pick)}`); if (k==='strelec') S.shot=true; }
+  pick=null; S.sub = k==='detektiv' ? 'result' : 'close';
+}
+function dawn(){
+  const a = S.act;
+  S.dead = [...new Set([a.mafia,a.strelec])].filter(i=>i!=null && i!==a.lekar);
+  S.saved = [a.mafia,a.strelec].some(i=>i!=null && i===a.lekar);
+  S.lastSave = a.lekar ?? null;
+  S.dead.forEach(i=>{ S.players[i].alive=false; S.players[i].out=`${S.night}. noc`; });
+  S.log.push(`${S.night}. noc: ${S.dead.length?'Nepřežili: '+S.dead.map(nm).join(', '):'Nikdo nezemřel'}`);
+  S.phase='morning'; S.fresh=true;
+}
+function winner(){
+  const l = alive(), m = l.filter(i=>isMafia(S.players[i])).length;
+  return !m ? 'mesto' : m>=l.length-m ? 'mafie' : null;
+}
+const deadCard = i => `${S.reveal?tile(S.players[i].role):''}<p class="dead">${esc(nm(i))}</p>${S.reveal?`<p class="lead">${ROLES[S.players[i].role].name}</p>`:''}`;
+function gMorning(){
+  const d = S.dead;
+  draw({day:true, lamps:lights(), center:true, body:`<h1>${d.length?(d.length>1?'Noc nepřežili':'Noc má oběť'):'Všichni jsou živí'}</h1>${d.length?d.map(deadCard).join(''):`<p class="lead">${S.saved?'Mafie nebo kulka si někoho našla, ale lékař byl rychlejší.':'Dnes v noci nikdo nezemřel.'}</p>`}`, bar:btn('toDay',winner()?'Jak to dopadlo':'Začít debatu',true)+quit});
+  if (S.fresh) {
+    S.fresh=false; chime(); navigator.vibrate?.(200);
+    if (S.mode==='auto') { const my=run; wait(900).then(()=>{ if(my===run) speak('Městečko se probouzí. '+(!d.length?'Dnes v noci nikdo nezemřel.':(d.length>1?'Noc nepřežili: ':'Noc má oběť: ')+d.map(nm).join(' a ')+'.')); }); }
+  }
+}
+
+/* ----- Den ----- */
+const fmt = s => Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function gDay(){
+  const left = () => S.pause!=null ? S.pause : Math.max(0,Math.ceil((S.endAt-Date.now())/1000));
+  draw({day:true, lamps:lights(), center:true, body:`<h1>${S.night}. den</h1>${S.time?`<div class="clock" role="timer">${fmt(left())}</div><div class="row"><button class="btn" data-a="pause">${S.pause!=null?'Pokračovat':'Pozastavit'}</button><button class="btn" data-a="plus">Přidat 30 s</button></div>`:''}<p class="lead">Kdo z vás celou noc nespal? Raďte se, obviňujte, obhajujte se.</p><p class="soft">Ve hře: ${esc(alive().map(nm).join(', '))}</p>`, bar:btn('toVote','Přejít k hlasování',true)+quit});
+  if (S.time && S.pause==null && left()>0) render.t = setInterval(()=>{
+    const e=$app.querySelector('.clock'), l=left(); if(e) e.textContent=fmt(l);
+    if (!l) { clearInterval(render.t); chime(); navigator.vibrate?.([200,100,200]); if(S.mode==='auto') speak('Čas vypršel. Hlasujte.'); }
+  },250);
+}
+function gVote(){
+  if (S.votes) {
+    const v = S.order[S.at];
+    return draw({day:true, body:`<p class="soft">Hlas ${S.at+1} z ${S.order.length}. Telefon má jen hlasující.</p><h1>Hlasuje ${esc(nm(v))}</h1>${picks(alive().filter(i=>i!==v),{},`<button class="pick wide" data-a="pick" data-i="-1" aria-pressed="${pick===-1}">Zdržet se</button>`)}`, bar:btn('cast','Odevzdat hlas',true,pick===null?'disabled':'')+(S.at?'':quit)});
+  }
+  draw({day:true, body:`<h1>Koho město vyloučí?</h1><p class="soft">Hlasujte naráz zvednutou rukou a označte, kdo dostal nejvíc hlasů.${S.has.includes('starosta')?' Starosta se může odhalit, jeho hlas platí za dva.':''}</p>${picks(alive(),{},`<button class="pick wide" data-a="pick" data-i="-1" aria-pressed="${pick===-1}">Nikoho, je to nerozhodně</button>`)}`, bar:btn('condemn','Potvrdit',true,pick===null?'disabled':'')+quit});
+}
+function startVote(){ S.phase='vote'; pick=null; S.tally=null; S.votes=S.vote==='secret'?[]:null; S.order=alive(); S.at=0; }
+function cast(){
+  if (pick===null) return;
+  S.votes.push(pick); pick=null;
+  if (++S.at < S.order.length) return;
+  const t = {}; S.votes.forEach((to,i)=>{ if (to>=0) t[to]=(t[to]||0)+(S.players[S.order[i]].role==='starosta'?2:1); });
+  const l = Object.entries(t).map(([i,n])=>[+i,n]).sort((a,b)=>b[1]-a[1]);
+  S.tally = l; condemn(l.length && (l.length<2 || l[0][1]>l[1][1]) ? l[0][0] : -1);
+}
+function condemn(i){
+  S.out = i; pick=null; S.phase='verdict'; S.votes=null;
+  if (i>=0) { S.players[i].alive=false; S.players[i].out=`${S.night}. den`; }
+  S.log.push(`${S.night}. den: ${i>=0?'Město vyloučilo: '+nm(i):'Nikdo nebyl vyloučen'}`);
+}
+function gVerdict(){
+  const i = S.out, over = i>=0 && (S.players[i].role==='sasek' || winner());
+  draw({day:true, lamps:lights(), center:true, body:`<h1>${i>=0?'Město rozhodlo':'Nikdo neodchází'}</h1>${i>=0?deadCard(i):'<p class="lead">Hlasy se rozdělily. Mafie si oddechla.</p>'}
+    ${S.tally&&S.tally.length?`<ul class="roll">${S.tally.map(([j,n])=>`<li><span>${esc(nm(j))}</span><b>${n}</b></li>`).join('')}</ul>`:''}`,
+    bar:btn('after',over?'Jak to dopadlo':'Setmělo se',true)+(i<0?btn('toVote','Hlasovat znovu'):'')+quit});
+}
+function gEnd(){
+  const w = S.win, T = {mesto:['Město vyhrálo','Mafie je pryč a v oknech se zase svítí.'], mafie:['Mafie vyhrála','Městečko od dneška patří jí.'], sasek:['Šašek vyhrál','Přesně tohle chtěl. A vy jste mu naletěli.']}[w];
+  draw({day:w!=='mafie', lamps:lights(), center:true, body:`<h1>${T[0]}</h1><p class="lead">${T[1]}</p>
+    <ul class="roll">${S.players.map(p=>`<li>${badge(p.role)}<span><b>${esc(p.name)}</b><br><span class="small soft">${ROLES[p.role].name}</span></span><span class="out">${p.alive?'přežil(a)':p.out}</span></li>`).join('')}</ul>
+    <details><summary>Co se dělo</summary><ul class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>`,
+    bar:btn('again','Hrát znovu se stejnou partou',true)+btn('done','Domů')});
+}
+function finish(w){ S.phase='end'; S.win=w; chime(); if (S.mode==='auto') speak({mesto:'Město vyhrálo.',mafie:'Mafie vyhrála.',sasek:'Šašek vyhrál.'}[w]); }
+
+/* ===== Akce ===== */
+function newGame(){
+  const c = counts(); if (c.left<0 || c.n<MIN) return;
+  const deck = [...Array(c.m).fill('mafian'), ...c.sp, ...Array(c.left).fill('obcan')];
+  if (P.on.kmotr && c.m>1) deck[0]='kmotr';
+  shuffle(deck);
+  S = {v:1, phase:'reveal', at:0, night:0, step:-1, sub:'sleep', steps:[], act:{}, log:[], shot:false, lastSave:null,
+    has:[...new Set(deck)], players:P.names.map((name,i)=>({name, role:deck[i], alive:true})),
+    mode:P.mode, vote:P.vote, time:P.time, reveal:P.reveal, calm:P.calm, noise:P.noise};
+  shown=false; pick=null; screen='game';
+}
+function gotoNight(){ beginNight(); S.steps=nightSteps(); }
+const A = {
+  home(){ hush(); screen='home'; pick=null; shown=false; if (updateReady) applyUpdate(); },
+  names(){ screen='names'; }, rules(){ screen='rules'; }, roles(){ screen='roles'; },
+  resume(){ audio(); screen='game'; if (S.phase==='night') S.said=null; },
+  del(i){ P.names.splice(i,1); return true; },
+  less(){ P.mafia=counts().m-1; return true; }, more(){ P.mafia=counts().m+1; return true; },
+  test(){ speak('Městečko usíná. Všichni zavřou oči.'); return 'skip'; },
+  start(){ audio(); newGame(); },
+  show(){ shown=true; },
+  next(){ shown=false; if (++S.at>=S.players.length) S.phase='ready'; },
+  nightfall(){ audio(); gotoNight(); },
+  step(){ nextStep(); },
+  closeRole(){ S.sub='close'; },
+  pick(i){ pick=i; return true; },
+  confirm(){ confirmNight(); },
+  toDay(){ hush(); const w=winner(); if (w) return finish(w); S.phase='day'; S.pause=null; S.endAt=Date.now()+S.time*1000; },
+  pause(){ if (S.pause!=null){ S.endAt=Date.now()+S.pause*1000; S.pause=null; } else S.pause=Math.max(0,Math.ceil((S.endAt-Date.now())/1000)); return true; },
+  plus(){ if (S.pause!=null) S.pause+=30; else S.endAt=Math.max(Date.now(),S.endAt)+30000; return true; },
+  toVote(){ hush(); startVote(); },
+  cast(){ cast(); },
+  condemn(){ if (pick!==null) condemn(pick); },
+  after(){ audio(); if (S.out>=0 && S.players[S.out].role==='sasek') return finish('sasek'); const w=winner(); w ? finish(w) : gotoNight(); },
+  again(){ if (updateReady) return A.done(); audio(); newGame(); },
+  done(){ hush(); S=null; screen='home'; if (updateReady) applyUpdate(); },
+  install(){
+    if (installEvt) { installEvt.prompt(); installEvt=null; }
+    else toast(/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? 'V Safari klepněte na Sdílet a pak na Přidat na plochu.' : 'V nabídce prohlížeče zvolte Přidat na plochu nebo Instalovat aplikaci.');
+    return 'skip';
+  }
+};
+$app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const r = A[b.dataset.a](b.dataset.i===undefined ? undefined : +b.dataset.i);
+  if (r!=='skip') render(r===true);
+});
+$app.addEventListener('change', e => {
+  const t = e.target, v = t.type==='checkbox' ? t.checked : t.dataset.p==='time' ? +t.value : t.value;
+  if (t.dataset.r) P.on[t.dataset.r]=v; else if (t.dataset.p) P[t.dataset.p]=v; else return;
+  render(true);
+});
+$app.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = document.getElementById('name'), n = f.value.trim().replace(/\s+/g,' ');
+  if (!n) return;
+  if (P.names.length>=MAX) return toast(`Víc než ${MAX} hráčů se do městečka nevejde.`);
+  if (P.names.some(x=>x.toLowerCase()===n.toLowerCase())) return toast('Tohle jméno už tu je. Přidejte třeba přezdívku.');
+  P.names.push(n); render(true); document.getElementById('name').focus();
+});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt=e; });
+
+/* ===== Automatické aktualizace =====
+   Appka porovná svůj kód s tím, co je právě na GitHub Pages.
+   Když se liší, načte se znovu. Rozehranou hru nikdy nepřeruší. */
+const codeOf = d => ['app-css','app-js'].map(i=>d.getElementById(i)?.textContent.trim().replace(/\r/g,'')||'').join('\n');
+const hash = s => { let h=5381; for (let i=0;i<s.length;i++) h=(h*33^s.charCodeAt(i))>>>0; return h.toString(36); };
+const VERSION = hash(codeOf(document));
+function applyUpdate(){
+  try { if (sessionStorage.getItem('mu-up')===updateReady) return; sessionStorage.setItem('mu-up',updateReady); } catch { return; }
+  save(); location.reload();
+}
+let lastCheck = 0;
+async function checkUpdate(){
+  if (!location.protocol.startsWith('http') || Date.now()-lastCheck<15000) return;
+  lastCheck = Date.now();
+  try {
+    const r = await fetch('./index.html',{cache:'no-store'}); if (!r.ok) return;
+    const code = codeOf(new DOMParser().parseFromString(await r.text(),'text/html'));
+    if (code.length<1000 || hash(code)===VERSION) return;
+    updateReady = hash(code);
+    if (screen==='home') applyUpdate();
+  } catch {}
+}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible') { if (screen==='game') awake(true); checkUpdate(); } });
+setInterval(checkUpdate, 15*60*1000);
+
+render();
+checkUpdate();
+</script>
+</body>
+</html>
